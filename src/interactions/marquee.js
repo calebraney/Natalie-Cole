@@ -1,6 +1,6 @@
-import { attr, checkBreakpoints } from '../utilities';
+import { attr } from '../utilities';
 
-export const marquee = function (gsapContext) {
+export const marquee = function () {
   //animation ID
   const ANIMATION_ID = 'marquee';
   const WRAP = '[data-ix-marquee="wrap"]';
@@ -22,10 +22,6 @@ export const marquee = function (gsapContext) {
   const wraps = document.querySelectorAll(WRAP);
   if (wraps.length === 0) return;
   wraps.forEach((wrap) => {
-    //check to run on breakpoint
-    let runOnBreakpoint = checkBreakpoints(wrap, ANIMATION_ID, gsapContext);
-    if (runOnBreakpoint === false) return;
-
     const lists = [...wrap.querySelectorAll(LIST)];
     let vertical = attr(false, wrap.getAttribute(VERTICAL));
     let reverse = attr(false, wrap.getAttribute(REVERSE));

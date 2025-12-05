@@ -1,6 +1,6 @@
-import { attr, checkBreakpoints, getNonContentsChildren, getClipDirection } from '../utilities';
+import { attr, checkProp, getNonContentsChildren, getClipDirection } from '../utilities';
 
-export const scrollIn = function (gsapContext) {
+export const scrollIn = function () {
   //animation ID
   const ANIMATION_ID = 'scrollin';
   // selectors
@@ -202,7 +202,6 @@ export const scrollIn = function (gsapContext) {
     const staggerAmount = attr(EASE_LARGE, item.getAttribute(SCROLL_STAGGER));
     // get the children of the item  without display contents
     let children = getNonContentsChildren(item);
-    // const children = gsap.utils.toArray(item.children);
     if (children.length === 0) return;
     const tl = scrollInTL(item);
     const tween = defaultTween(children, tl, { stagger: staggerAmount });
@@ -230,9 +229,9 @@ export const scrollIn = function (gsapContext) {
   //get sections
   const wraps = gsap.utils.toArray(`[${ATTRIBUTE}="${WRAP}"]`);
   wraps.forEach((wrap) => {
-    //check breakpoints and exit if set to false
-    let runOnBreakpoint = checkBreakpoints(wrap, ANIMATION_ID, gsapContext);
-    if (runOnBreakpoint === false && wrap.getAttribute('data-ix-load-run') === 'false') return;
+    //check if the run prop is set to true
+    let runProp = checkProp(wrap, ANIMATION_ID);
+    if (runProp === false && wrap.getAttribute('data-ix-load-run') === 'false') return;
 
     //get all items within the section
     const items = [...wrap.querySelectorAll(`[${ATTRIBUTE}]:not([${ATTRIBUTE}-run="false"])`)];

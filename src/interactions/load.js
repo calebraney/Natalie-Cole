@@ -1,4 +1,4 @@
-import { attr, checkBreakpoints, getClipDirection, runSplit } from '../utilities';
+import { attr, getClipDirection, getNonContentsChildren, checkProp } from '../utilities';
 /* CSS in PAGE Head
 
 [data-ix-load="wrap"]:not([data-ix-load-run="false"]) {
@@ -10,7 +10,7 @@ import { attr, checkBreakpoints, getClipDirection, runSplit } from '../utilities
 html:is(.w-editor, .gsap-not-found) :is([data-ix-load-run], [data-ix-load]){visibility: visible;} 
 */
 
-export const load = function (gsapContext) {
+export const load = function (reduceMotion) {
   //animation ID
   const ANIMATION_ID = 'load';
   // hero animation attribute
@@ -32,16 +32,13 @@ export const load = function (gsapContext) {
   //get sections
   const wraps = gsap.utils.toArray(`[${ATTRIBUTE}="${WRAP}"]`);
   wraps.forEach((wrap) => {
-    //check breakpoints and exit if set to false
-    let runOnBreakpoint = checkBreakpoints(wrap, ANIMATION_ID, gsapContext);
-    if (runOnBreakpoint === false) return;
-
     //get all items within the section
     const items = [...wrap.querySelectorAll(`[${ATTRIBUTE}]:not([${ATTRIBUTE}-run="false"])`)];
     if (items.length === 0) return;
 
-    //create variables from GSAP context
-    let { isMobile, isTablet, isDesktop, reduceMotion } = gsapContext.conditions;
+    //check if run is true and exit if set to false
+    let runProp = checkProp(wrap, ANIMATION_ID);
+    if (runProp === false && wrap.getAttribute('data-ix-load-run') === 'false') return;
 
     const tl = gsap.timeline({
       delay: totalDuration,
@@ -126,11 +123,11 @@ export const load = function (gsapContext) {
     const loadStagger = function (item) {
       if (!item) return;
       // gsap.set(item, { autoAlpha: 1 });
-      //set autoAlpha to 1
-      // get the children of the item
-      const children = gsap.utils.toArray(item.children);
+      // get the children of the item  without display contents
+      let children = getNonContentsChildren(item);
       if (children.length === 0) return;
       children.forEach((child, index) => {
+        console.log(child);
         //first item set parent autoAlpha to 1
         if (index === 0) {
           gsap.set(item, { autoAlpha: 1 });

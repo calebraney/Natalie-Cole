@@ -1,4 +1,4 @@
-import { attr, copyURL, scrollReset, updaterFooterYear } from './utilities';
+import { attr, copyURL, scrollReset, updaterFooterYear, checkContainer } from './utilities';
 import { scrollIn } from './interactions/scroll-in';
 import { countUp } from './interactions/count-up';
 import { marquee } from './interactions/marquee';
@@ -21,33 +21,115 @@ document.addEventListener('DOMContentLoaded', function () {
   //////////////////////////////
   //Global Variables
 
+  const decades = function () {
+    const ANIMATION_ID = 'decades';
+    // console.log('test');
+    const WRAP = '[data-ix-decades="wrap"]';
+    const ITEM = '[data-ix-decades="item"]';
+    const VISUAL = '[data-ix-decades="visual"]';
+
+    //elements
+    const wraps = document.querySelectorAll(WRAP);
+    if (wraps.length === 0) return;
+    wraps.forEach((wrap) => {
+      const items = [...wrap.querySelectorAll(ITEM)];
+      const visuals = [...wrap.querySelectorAll(VISUAL)];
+
+      let animation = function (smallBreakpoint) {
+        //desktop interaction
+        if (!smallBreakpoint) {
+          items.forEach((item, index) => {
+            const visual = visuals[index];
+            const tab = tabLinks[index];
+            if (!item || !visual) return;
+
+            //utility function to activate or de-activate item
+            const activateItem = function (index, activate = true) {
+              //get the matching items
+              const visual = visuals[index];
+              const item = items[index];
+              const tab = tabLinks[index];
+              // const tab = tabLinks[index]
+              if (activate) {
+                visual.classList.add(ACTIVE_CLASS);
+                item.classList.add(ACTIVE_CLASS);
+                tab.classList.add(ACTIVE_CLASS);
+              } else {
+                visual.classList.remove(ACTIVE_CLASS);
+                item.classList.remove(ACTIVE_CLASS);
+                tab.classList.remove(ACTIVE_CLASS);
+              }
+            };
+            const visualTL = gsap.timeline({
+              scrollTrigger: {
+                trigger: item,
+                start: 'top center',
+                end: 'bottom center',
+                markers: false,
+                scrub: true,
+                onEnter: () => {
+                  activateItem(index);
+                },
+                onLeave: () => {
+                  // don't remove class on leave of the last item
+                  if (index !== items.length - 1) {
+                    activateItem(index, false);
+                  }
+                  tab.classList.remove(ACTIVE_CLASS);
+                },
+                onEnterBack: () => {
+                  activateItem(index);
+                },
+                onLeaveBack: () => {
+                  // don't remove class on leaveback of the first item
+                  if (index !== 0) {
+                    activateItem(index, false);
+                  }
+                  tab.classList.remove(ACTIVE_CLASS);
+                },
+              },
+            });
+          });
+        } else {
+        }
+      };
+
+      //check breakpoint and run callback.
+      const breakpoint = attr('none', wrap.getAttribute(`data-ix-${ANIMATION_ID}`));
+      checkContainer(items[0], breakpoint, animation);
+    });
+  };
+
   //////////////////////////////
   //Control Functions on page load
   const gsapInit = function () {
+    //match media interactions
     let mm = gsap.matchMedia();
     mm.add(
       {
-        //This is the conditions object
-        isMobile: '(max-width: 767px)',
-        isTablet: '(min-width: 768px)  and (max-width: 991px)',
-        isDesktop: '(min-width: 992px)',
+        screen: '(width > 0px)', //required for the callback to run regardless.
         reduceMotion: '(prefers-reduced-motion: reduce)',
+        highContrast: '(prefers-contrast: more)',
+        noHover: '(hover: none)',
       },
       (gsapContext) => {
-        let { isMobile, isTablet, isDesktop, reduceMotion } = gsapContext.conditions;
-        //functional interactions
-        load(gsapContext);
-        accordion(gsapContext);
-        marquee(gsapContext);
-        sliderComponent();
-        tabs();
-        //conditional interactions
+        let { reduceMotion, highContrast, noHover } = gsapContext.conditions;
+        //functional interactions with conditional properties.
+        load(reduceMotion);
+
+        //conditional interactions (if reduce motion is off)
         if (!reduceMotion) {
-          countUp(gsapContext);
-          scrollIn(gsapContext);
+          countUp();
+          scrollIn();
         }
       }
     );
+    //other interactions
+    accordion();
+    marquee();
+    sliderComponent();
+    tabs();
+    decades();
   };
   gsapInit();
 
