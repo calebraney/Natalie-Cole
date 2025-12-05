@@ -1,13 +1,15 @@
 import { attr, copyURL, scrollReset, updaterFooterYear } from './utilities';
 import { scrollIn } from './interactions/scroll-in';
+import { countUp } from './interactions/count-up';
 import { marquee } from './interactions/marquee';
 import { sliderComponent } from './interactions/slider';
 import { tabs } from './interactions/tabs';
+import { load } from './interactions/load';
 import { accordion } from './interactions/accordion';
 
 document.addEventListener('DOMContentLoaded', function () {
   // Comment out for production
-  console.log('Local Script');
+  // console.log('Local Script');
   // register gsap plugins if available
   if (gsap.ScrollTrigger !== undefined) {
     gsap.registerPlugin(ScrollTrigger);
@@ -34,12 +36,14 @@ document.addEventListener('DOMContentLoaded', function () {
       (gsapContext) => {
         let { isMobile, isTablet, isDesktop, reduceMotion } = gsapContext.conditions;
         //functional interactions
+        load(gsapContext);
         accordion(gsapContext);
         marquee(gsapContext);
         sliderComponent();
         tabs();
         //conditional interactions
         if (!reduceMotion) {
+          countUp(gsapContext);
           scrollIn(gsapContext);
         }
       }
