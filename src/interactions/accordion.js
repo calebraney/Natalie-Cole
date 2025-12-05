@@ -1,4 +1,4 @@
-import { attr } from '../utilities';
+import { attr, checkProp } from '../utilities';
 
 export const accordion = function () {
   //animation ID
@@ -48,7 +48,7 @@ export const accordion = function () {
   if (accordionLists.length === 0 || accordionLists === undefined) return;
   accordionLists.forEach((list) => {
     //check if the run prop is set to true
-    let runProp = checkBreakpoints(list, ANIMATION_ID);
+    let runProp = checkProp(list, ANIMATION_ID);
     if (runProp === false) return;
     // set up conditions for
     let firstOpen = attr(false, list.getAttribute(OPTION_FIRST_OPEN));
