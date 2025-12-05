@@ -27,6 +27,7 @@ document.addEventListener('DOMContentLoaded', function () {
     const WRAP = '[data-ix-decades="wrap"]';
     const ITEM = '[data-ix-decades="item"]';
     const VISUAL = '[data-ix-decades="visual"]';
+    const ACTIVE_CLASS = 'is-active';
 
     //elements
     const wraps = document.querySelectorAll(WRAP);
@@ -34,13 +35,21 @@ document.addEventListener('DOMContentLoaded', function () {
     wraps.forEach((wrap) => {
       const items = [...wrap.querySelectorAll(ITEM)];
       const visuals = [...wrap.querySelectorAll(VISUAL)];
+      //update active classes
+      visuals.forEach((visual, index) => {
+        if (index === 0) {
+          visual.classList.add(ACTIVE_CLASS);
+        } else {
+          visual.classList.remove(ACTIVE_CLASS);
+        }
+      });
 
       let animation = function (smallBreakpoint) {
         //desktop interaction
         if (!smallBreakpoint) {
+          console.log('hi');
           items.forEach((item, index) => {
             const visual = visuals[index];
-            const tab = tabLinks[index];
             if (!item || !visual) return;
 
             //utility function to activate or de-activate item
@@ -48,16 +57,13 @@ document.addEventListener('DOMContentLoaded', function () {
               //get the matching items
               const visual = visuals[index];
               const item = items[index];
-              const tab = tabLinks[index];
               // const tab = tabLinks[index]
               if (activate) {
                 visual.classList.add(ACTIVE_CLASS);
                 item.classList.add(ACTIVE_CLASS);
-                tab.classList.add(ACTIVE_CLASS);
               } else {
                 visual.classList.remove(ACTIVE_CLASS);
                 item.classList.remove(ACTIVE_CLASS);
-                tab.classList.remove(ACTIVE_CLASS);
               }
             };
             const visualTL = gsap.timeline({
@@ -75,7 +81,6 @@ document.addEventListener('DOMContentLoaded', function () {
                   if (index !== items.length - 1) {
                     activateItem(index, false);
                   }
-                  tab.classList.remove(ACTIVE_CLASS);
                 },
                 onEnterBack: () => {
                   activateItem(index);
@@ -85,7 +90,6 @@ document.addEventListener('DOMContentLoaded', function () {
                   if (index !== 0) {
                     activateItem(index, false);
                   }
-                  tab.classList.remove(ACTIVE_CLASS);
                 },
               },
             });

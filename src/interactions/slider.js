@@ -30,18 +30,33 @@ export const sliderComponent = function () {
     const swiperWrapper = component.querySelector('.slider_list');
     if (!swiperElement || !swiperWrapper) return;
 
-    //if a CMS list is in the slot modify the html to work with a list
+    //remove display contents children
+    function flattenDisplayContents(slot) {
+      if (!slot) return;
+      let child = slot.firstElementChild;
+      while (child && child.classList.contains('u-display-contents')) {
+        while (child.firstChild) {
+          slot.insertBefore(child.firstChild, child);
+        }
+        slot.removeChild(child);
+        child = slot.firstElementChild;
+      }
+    }
+    flattenDisplayContents(swiperWrapper);
+
+    //update cms list structure
     function removeCMSList(slot) {
       const dynList = Array.from(slot.children).find((child) =>
         child.classList.contains('w-dyn-list')
       );
       if (!dynList) return;
-      const nestedItems = dynList?.firstElementChild?.children;
+      const nestedItems = dynList?.querySelector('.w-dyn-items')?.children;
       if (!nestedItems) return;
       const staticWrapper = [...slot.children];
-      [...nestedItems].forEach(
-        (el) => el.firstElementChild && slot.appendChild(el.firstElementChild)
-      );
+      [...nestedItems].forEach((el) => {
+        const c = [...el.children].find((c) => !c.classList.contains('w-condition-invisible'));
+        c && slot.appendChild(c);
+      });
       staticWrapper.forEach((el) => el.remove());
     }
     removeCMSList(swiperWrapper);
