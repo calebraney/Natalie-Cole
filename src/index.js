@@ -99,7 +99,7 @@ document.addEventListener('DOMContentLoaded', function () {
       };
 
       //check breakpoint and run callback.
-      const breakpoint = attr('none', wrap.getAttribute(`data-ix-${ANIMATION_ID}`));
+      const breakpoint = attr('small', wrap.getAttribute(`data-ix-${ANIMATION_ID}`));
       checkContainer(items[0], breakpoint, animation);
     });
   };

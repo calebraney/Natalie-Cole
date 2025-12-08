@@ -1,4 +1,10 @@
-import { attr, checkProp, getNonContentsChildren, getClipDirection } from '../utilities';
+import {
+  attr,
+  checkRunProp,
+  getNonContentsChildren,
+  getClipDirection,
+  checkContainer,
+} from '../utilities';
 
 export const scrollIn = function () {
   //animation ID
@@ -141,11 +147,12 @@ export const scrollIn = function () {
     //item is the image wrap for this animation
     if (!item) return;
     //set clip path directions
-    const child = item.firstChild;
+    const parent = item.parentElement;
+    //or use .firstChild if applying the attribute to image wrappers
     //create timeline
     const tl = scrollInTL(item);
     tl.fromTo(
-      child,
+      item,
       {
         scale: 1.2,
       },
@@ -155,7 +162,7 @@ export const scrollIn = function () {
       }
     );
     tl.fromTo(
-      item,
+      parent,
       {
         scale: 0.9,
       },
@@ -202,6 +209,7 @@ export const scrollIn = function () {
     const staggerAmount = attr(EASE_LARGE, item.getAttribute(SCROLL_STAGGER));
     // get the children of the item  without display contents
     let children = getNonContentsChildren(item);
+    // const children = gsap.utils.toArray(item.children);
     if (children.length === 0) return;
     const tl = scrollInTL(item);
     const tween = defaultTween(children, tl, { stagger: staggerAmount });
@@ -227,41 +235,59 @@ export const scrollIn = function () {
   };
 
   //get sections
-  const wraps = gsap.utils.toArray(`[${ATTRIBUTE}="${WRAP}"]`);
+  const wraps = [...document.querySelectorAll(`[${ATTRIBUTE}="${WRAP}"]`)];
+  if (wraps.length === 0) return;
+
   wraps.forEach((wrap) => {
     //check if the run prop is set to true
-    let runProp = checkProp(wrap, ANIMATION_ID);
-    if (runProp === false && wrap.getAttribute('data-ix-load-run') === 'false') return;
+    let runProp = checkRunProp(wrap, ANIMATION_ID);
+    if (runProp === false) return;
 
     //get all items within the section
     const items = [...wrap.querySelectorAll(`[${ATTRIBUTE}]:not([${ATTRIBUTE}-run="false"])`)];
     if (items.length === 0) return;
-    //get all elements and apply animations
-    items.forEach((item) => {
-      if (!item) return;
-      //find the type of the scrolling animation
-      const scrollInType = item.getAttribute(ELEMENT);
-      if (scrollInType === HEADING) {
-        scrollInHeading(item);
-      }
-      if (scrollInType === ITEM) {
-        scrollInItem(item);
-      }
-      if (scrollInType === IMAGE) {
-        scrollInImage(item);
-      }
-      if (scrollInType === LINE) {
-        scrollInLine(item);
-      }
-      if (scrollInType === CONTAINER) {
-        scrollInContainer(item);
-      }
-      if (scrollInType === STAGGER) {
-        scrollInStagger(item);
-      }
-      if (scrollInType === RICH_TEXT) {
-        scrollInRichText(item);
-      }
-    });
+    //function to apply animations
+    const animation = function (smallBreakpoint) {
+      // Could run a return if you didn't want the animations to run on smaller breakpoints.
+      // if (smallBreakpoint) return;
+
+      //get all elements and apply animations
+      items.forEach((item) => {
+        if (!item) return;
+        //find the type of the scrolling animation
+        const scrollInType = item.getAttribute(ELEMENT);
+        if (scrollInType === HEADING) {
+          scrollInHeading(item);
+          // //if on small breakpoint use item animation for headings.
+          // if (smallBreakpoint) {
+          //   scrollInItem(item);
+          // } else {
+          //   scrollInHeading(item);
+          // }
+        }
+        if (scrollInType === ITEM) {
+          scrollInItem(item);
+        }
+        if (scrollInType === IMAGE) {
+          scrollInImage(item);
+        }
+        if (scrollInType === LINE) {
+          scrollInLine(item);
+        }
+        if (scrollInType === CONTAINER) {
+          scrollInContainer(item);
+        }
+        if (scrollInType === STAGGER) {
+          scrollInStagger(item);
+        }
+        if (scrollInType === RICH_TEXT) {
+          scrollInRichText(item);
+        }
+      });
+    };
+    animation();
+    // // Alternatively, check container breakpoint and run callback.
+    // const breakpoint = attr('small', wrap.getAttribute(`data-ix-${ANIMATION_ID}-breakpoint`));
+    // checkContainer(items[0], breakpoint, animation);
   });
 };

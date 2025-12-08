@@ -1,4 +1,10 @@
-import { attr, getClipDirection, getNonContentsChildren, checkProp } from '../utilities';
+import {
+  attr,
+  getClipDirection,
+  getNonContentsChildren,
+  checkRunProp,
+  checkContainer,
+} from '../utilities';
 /* CSS in PAGE Head
 
 [data-ix-load="wrap"]:not([data-ix-load-run="false"]) {
@@ -37,7 +43,7 @@ export const load = function (reduceMotion) {
     if (items.length === 0) return;
 
     //check if run is true and exit if set to false
-    let runProp = checkProp(wrap, ANIMATION_ID);
+    let runProp = checkRunProp(wrap, ANIMATION_ID);
     if (runProp === false && wrap.getAttribute('data-ix-load-run') === 'false') return;
 
     const tl = gsap.timeline({
@@ -151,50 +157,54 @@ export const load = function (reduceMotion) {
         '<'
       );
     };
-
-    //get all elements and apply animations
-    items.forEach((item) => {
-      if (!item) return;
-      //find the type of the load animation
-      const loadType = item.getAttribute(ATTRIBUTE);
-      //if reduce motion is true or run animation is false but the run attribute is true use a simple fade in
-      if (reduceMotion) {
-        //simple animation
-        if (loadType === STAGGER) {
-          loadSimple(item.children);
+    const animation = function () {
+      //get all elements and apply animations
+      items.forEach((item) => {
+        if (!item) return;
+        //find the type of the load animation
+        const loadType = item.getAttribute(ATTRIBUTE);
+        //if reduce motion is true or run animation is false but the run attribute is true use a simple fade in
+        if (reduceMotion) {
+          //simple animation
+          if (loadType === STAGGER) {
+            loadSimple(item.children);
+          } else {
+            loadSimple(item);
+          }
         } else {
-          loadSimple(item);
+          //otherwise assign the correct animation to each element type
+          if (loadType === HEADING) {
+            loadHeading(item);
+          }
+          if (loadType === IMAGE) {
+            loadImage(item);
+          }
+          if (loadType === LINE) {
+            loadLine(item);
+          }
+          if (loadType === ITEM) {
+            loadItem(item);
+          }
+          if (loadType === STAGGER) {
+            loadStagger(item);
+          }
         }
-      } else {
-        //otherwise assign the correct animation to each element type
-        if (loadType === HEADING) {
-          loadHeading(item);
-        }
-        if (loadType === IMAGE) {
-          loadImage(item);
-        }
-        if (loadType === LINE) {
-          loadLine(item);
-        }
-        if (loadType === ITEM) {
-          loadItem(item);
-        }
-        if (loadType === STAGGER) {
-          loadStagger(item);
-        }
-      }
-    });
-    //delay further sections with load based on the duration of the previous one
-    totalDuration = totalDuration + tl.duration() - 0.4;
+      });
+      //delay further sections with load based on the duration of the previous one
+      totalDuration = totalDuration + tl.duration() - 0.4;
 
-    //Play interaction on font load, or remove it from callback to play immediately
-    tl.play();
-    // was creating issues in firefox
-    // document.fonts.ready.then(() => {
-    //   tl.play(0);
-    // });
-    // push this sections load timeline into array of all load loadTimelines.
-    loadTimelines.push(tl);
+      //Play interaction on font load, or remove it from callback to play immediately
+      tl.play();
+      // was creating issues in firefox
+      // document.fonts.ready.then(() => {
+      //   tl.play(0);
+      // });
+      // push this sections load timeline into array of all load loadTimelines.
+      loadTimelines.push(tl);
+    };
+    //check container breakpoint and run callback.
+    const breakpoint = attr('none', wrap.getAttribute(`data-ix-${ANIMATION_ID}-breakpoint`));
+    checkContainer(items[0], breakpoint, animation);
   });
   // Optionally retun array of load timelines
   // return loadTimelines

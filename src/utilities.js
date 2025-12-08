@@ -56,8 +56,8 @@ export const runSplit = function (text, types = 'lines, words') {
 };
 
 export const checkContainer = function (containerChild, breakpoint, callback, additionalParams) {
-  let containerQuery = 'none';
-
+  let containerQuery = breakpoint;
+  //for breakpoint keywords use global breakpoint values.
   if (breakpoint === 'medium') {
     containerQuery = '(width < 50em)';
   } else if (breakpoint === 'small') {
@@ -69,34 +69,32 @@ export const checkContainer = function (containerChild, breakpoint, callback, ad
   if (containerQuery === 'none') {
     callback(false, additionalParams);
   } else {
+    //make a container query and run the callback function.
     containerChild.observeContainer(containerQuery, (match) => {
       callback(match, additionalParams);
 
-      //tracking
-      if (match) {
-        console.log(match);
-      } else {
-        console.log(match);
-      }
+      // //Breakpoint tracking
+      // if (match) {
+      //   console.log(match, containerChild);
+      // } else {
+      //   console.log(match, containerChild);
+      // }
     });
   }
 };
 
 //check for attributes to stop animation on specific breakpoints
-export const checkProp = function (item, animationID) {
+export const checkRunProp = function (item, animationID) {
   //exit if items aren't found
   if (!item || !animationID) {
-    console.error(`GSAP checkBreakpoints Error in ${animationID}`);
+    console.error(`GSAP check Run Error in ${animationID}`);
     // if you want this error to stop the interaction return false
     return;
   }
-
-  const RUN_ALL = `data-ix-${animationID}-run`;
+  const RUN = `data-ix-${animationID}-run`;
   //check breakpoints and quit function if set on specific breakpoints
-  runAll = attr(true, item.getAttribute(RUN_ALL));
-
-  if (runAll === false) return false;
-
+  run = attr(true, item.getAttribute(RUN));
+  if (run === false) return false;
   // if no conditions match
   return true;
 };

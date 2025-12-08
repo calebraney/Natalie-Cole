@@ -1,5 +1,5 @@
 import { CountUp } from 'countup.js';
-import { attr, checkProp, checkContainer } from '../utilities';
+import { attr, checkRunProp, checkContainer } from '../utilities';
 
 export const countUp = function () {
   //animation ID
@@ -62,7 +62,7 @@ export const countUp = function () {
       });
     };
     //check if the run prop is set to true
-    let runProp = checkProp(item, ANIMATION_ID);
+    let runProp = checkRunProp(item, ANIMATION_ID);
     if (runProp === false) return;
     //check container breakpoint and run callback.
     const breakpoint = attr('none', item.getAttribute(`data-ix-${ANIMATION_ID}-breakpoint`));
