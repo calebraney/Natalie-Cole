@@ -1,4 +1,11 @@
-import { attr, copyURL, scrollReset, updaterFooterYear, checkContainer } from './utilities';
+import {
+  attr,
+  copyURL,
+  scrollReset,
+  updaterFooterYear,
+  checkContainer,
+  getClipDirection,
+} from './utilities';
 import { scrollIn } from './interactions/scroll-in';
 import { countUp } from './interactions/count-up';
 import { marquee } from './interactions/marquee';
@@ -47,52 +54,47 @@ document.addEventListener('DOMContentLoaded', function () {
       let animation = function (smallBreakpoint) {
         //desktop interaction
         if (!smallBreakpoint) {
-          console.log('hi');
           items.forEach((item, index) => {
             const visual = visuals[index];
             if (!item || !visual) return;
+            visual.style.zIndex = items.length - index;
 
-            //utility function to activate or de-activate item
-            const activateItem = function (index, activate = true) {
-              //get the matching items
-              const visual = visuals[index];
-              const item = items[index];
-              // const tab = tabLinks[index]
-              if (activate) {
-                visual.classList.add(ACTIVE_CLASS);
-                item.classList.add(ACTIVE_CLASS);
-              } else {
-                visual.classList.remove(ACTIVE_CLASS);
-                item.classList.remove(ACTIVE_CLASS);
-              }
-            };
-            const visualTL = gsap.timeline({
-              scrollTrigger: {
-                trigger: item,
-                start: 'top center',
-                end: 'bottom center',
-                markers: false,
-                scrub: true,
-                onEnter: () => {
-                  activateItem(index);
+            //for all but the first item
+            if (index !== 0) {
+              const visualIn = gsap.timeline({
+                paused: true,
+                scrollTrigger: {
+                  trigger: item,
+                  start: 'top bottom',
+                  end: 'top center',
+                  markers: false,
+                  scrub: true,
                 },
-                onLeave: () => {
-                  // don't remove class on leave of the last item
-                  if (index !== items.length - 1) {
-                    activateItem(index, false);
-                  }
+              });
+              visualIn.fromTo(
+                visual,
+                { clipPath: getClipDirection('bottom') },
+                { clipPath: getClipDirection('full'), duration: 1 }
+              );
+            }
+            //for all but the last item
+            if (index !== items.length - 1) {
+              const visualOut = gsap.timeline({
+                paused: true,
+                scrollTrigger: {
+                  trigger: item,
+                  start: 'bottom bottom',
+                  end: 'bottom center',
+                  markers: false,
+                  scrub: true,
                 },
-                onEnterBack: () => {
-                  activateItem(index);
-                },
-                onLeaveBack: () => {
-                  // don't remove class on leaveback of the first item
-                  if (index !== 0) {
-                    activateItem(index, false);
-                  }
-                },
-              },
-            });
+              });
+              visualOut.fromTo(
+                visual,
+                { clipPath: getClipDirection('full') },
+                { clipPath: getClipDirection('top'), duration: 1 }
+              );
+            }
           });
         } else {
         }
